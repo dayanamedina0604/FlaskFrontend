@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro de usuario</title>
+  <style>
+    :root{
+      --bg:#fff6f8;
+      --pink-50:#fff1f3;
+      --pink-100:#ffe6ec;
+      --pink-200:#ffc9d6;
+      --text:#3b2030;
+      --muted:#7a5766;
+      --accent:#ff8fb3;
+      --btn-hover:#ff6f9a;
+      --card-shadow: 0 6px 24px rgba(197, 140, 153, 0.12);
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg), #fff);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+    }
+    .container{
+      width:100%;
+      max-width:980px;
+      display:grid;
+      grid-template-columns:1fr 420px;
+      gap:32px;
+      align-items:start;
+    }
+    .hero{
+      padding:28px;
+      background: linear-gradient(135deg, var(--pink-50), #fff);
+      border-radius:var(--radius);
+      box-shadow: var(--card-shadow);
+    }
+    .hero h1{
+      margin:0 0 8px 0;
+      font-size:28px;
+      color:#4a2230;
+    }
+    .hero p{ margin:0; color:var(--muted) }
+    .card{
+      background:linear-gradient(180deg,#fff,#fff8fb);
+      border-radius:var(--radius);
+      padding:24px;
+      box-shadow: var(--card-shadow);
+    }
+    form{ display:flex; flex-direction:column; gap:12px; }
+    label{ font-size:13px; color:var(--muted); display:block }
+    input[type="text"], input[type="email"], input[type="password"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #f0cbd6;
+      background:transparent;
+      outline:none;
+      font-size:14px;
+      color:var(--text);
+      transition:box-shadow .12s, border-color .12s;
+    }
+    input:focus{ box-shadow:0 4px 18px rgba(255,143,179,0.14); border-color:var(--accent); }
+    .actions{ display:flex; gap:8px; align-items:center; margin-top:6px }
+    button.primary{
+      background: linear-gradient(180deg,var(--accent),var(--btn-hover));
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(255,111,154,0.12);
+    }
+    button.secondary{
+      background:transparent;
+      border:1px solid #f3d6df;
+      color:var(--muted);
+      padding:9px 12px;
+      border-radius:10px;
+      cursor:pointer;
+    }
+    .muted{ font-size:13px; color:var(--muted) }
+    .server-result{
+      margin-top:12px;
+      padding:12px;
+      border-radius:10px;
+      font-size:14px;
+    }
+    .server-result.success{ background:linear-gradient(90deg, rgba(223,255,238,0.6), rgba(232,255,245,0.6)); color:#0b6b4f; border:1px solid rgba(11,107,79,0.08) }
+    .server-result.error{ background:linear-gradient(90deg, rgba(255,240,244,0.8), rgba(255,246,248,0.8)); color:#8b283e; border:1px solid rgba(139,40,62,0.06) }
+    .token{ font-family:monospace; font-size:13px; background:#fff6f7; padding:8px;border-radius:8px; overflow-x:auto; margin-top:8px; border:1px dashed rgba(255,140,179,0.18) }
+    .top-login{
+      display:flex;
+      gap:8px;
+      margin-top:16px;
+      align-items:center;
+    }
+    .top-login input{ width:140px; padding:8px; font-size:13px }
+    nav{ margin-bottom:6px; display:flex; gap:12px; align-items:center; justify-content:space-between }
+    .nav-left{ display:flex; gap:8px; align-items:center }
+    .nav-right{ display:flex; gap:8px; align-items:center }
+    a.nav-link{ color:var(--accent); text-decoration:none; font-weight:600 }
+    @media (max-width:880px){
+      .container{ grid-template-columns:1fr; padding:8px }
+      .top-login input{ width:100px }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <nav>
+        <div class="nav-left">
+          <a class="nav-link" href="/">Inicio</a>
+          <a class="nav-link" href="/register">Registro de usuario</a>
+        </div>
+
+        <!-- FORMULARIO DE LOGIN COMPACTO: envía POST a /login (form-encoded) -->
+        <div class="nav-right">
+          <form class="top-login" method="post" action="/login" autocomplete="off">
+            <input name="username" type="text" placeholder="Usuario" required />
+            <input name="password" type="password" placeholder="Contraseña" required />
+            <button type="submit" class="primary" style="padding:8px 10px; font-size:13px">Entrar</button>
+          </form>
+        </div>
+      </nav>
+
+      <h1>Bienvenido</h1>
+      <p>Regístrate o inicia sesión. Interfaz en tonos rosa pálido, sencilla y accesible.</p>
+
+      {% if result %}
+        <div class="server-result {{ 'success' if result.get('success') else 'error' }}">
+          {% if result.get('success') %}
+            <strong>Operación exitosa</strong>
+            {% if result.get('token') %}
+              <div class="muted" style="margin-top:6px">Token recibido:</div>
+              <div class="token">{{ result.get('token') }}</div>
+            {% elif result.get('message') %}
+              <div style="margin-top:6px">{{ result.get('message') }}</div>
+            {% endif %}
+          {% else %}
+            <strong>Error</strong>
+            <div style="margin-top:6px">{{ result.get('message') or result.get('error') }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card" aria-labelledby="reg-title">
+      <h2 id="reg-title" style="margin:0 0 8px 0; color:#4a2230">Registro de usuario</h2>
+      <p class="muted" style="margin:0 0 12px 0">Crea una cuenta. El formulario envía JSON a POST /users/register.</p>
+
+      <form id="registerForm" autocomplete="off" novalidate>
+        <div>
+          <label>Nombre de usuario</label>
+          <input name="username" type="text" required maxlength="150" placeholder="ej. maria123" />
+        </div>
+        <div>
+          <label>Correo electrónico</label>
+          <input name="email" type="email" required placeholder="tucorreo@ejemplo.com" />
+        </div>
+        <div>
+          <label>Contraseña</label>
+          <input name="password" type="password" required minlength="6" placeholder="••••••••" />
+        </div>
+        <div>
+          <label>Confirmar contraseña</label>
+          <input name="confirm_password" type="password" required minlength="6" placeholder="Repite la contraseña" />
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">Registrarse</button>
+          <button type="button" class="secondary" onclick="document.getElementById('registerForm').reset();">Limpiar</button>
+        </div>
+
+        <div id="message" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const msgEl = document.getElementById('message');
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msgEl.textContent = '';
+      msgEl.className = '';
+
+      const form = e.target;
+      const data = {
+        username: form.username.value.trim(),
+        email: form.email.value.trim(),
+        password: form.password.value,
+        confirm_password: form.confirm_password.value
+      };
+
+      if (!data.username || !data.email || !data.password) {
+        showError('Completa todos los campos.');
+        return;
+      }
+      if (data.password !== data.confirm_password) {
+        showError('Las contraseñas no coinciden.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/users/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showSuccess(result.message || 'Registro correcto.');
+          form.reset();
+        } else {
+          showError(result.error || result.message || `Error: ${res.status}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showError('Error de red. Intenta de nuevo.');
+      }
+    });
+
+    function showError(text){
+      msgEl.className = 'server-result error';
+      msgEl.textContent = text;
+    }
+    function showSuccess(text){
+      msgEl.className = 'server-result success';
+      msgEl.textContent = text;
+    }
+  </script>
+</body>
+</html>
